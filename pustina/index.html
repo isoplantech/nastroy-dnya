@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ветра нет</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #0a0a0a;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      color: #fff;
+      padding: 20px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    .card {
+      background: #141414;
+      border: 1px solid #333;
+      border-radius: 16px;
+      padding: 40px 30px;
+      max-width: 450px;
+      width: 100%;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
+      transition: opacity 0.8s ease;
+    }
+    .card.fade { opacity: 0; }
+    .thought {
+      font-size: 20px;
+      line-height: 1.55;
+      font-weight: 500;
+      margin-bottom: 30px;
+      min-height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .num {
+      font-size: 12px;
+      color: #555;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+      min-height: 15px;
+    }
+    .hint {
+      font-size: 12px;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      border-top: 1px solid #222;
+      padding-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card" id="card">
+    <div class="num" id="num"></div>
+    <div class="thought" id="thought"></div>
+    <div class="hint">Ветра нет</div>
+  </div>
+
+  <script>
+    const thoughts = [
+      "Твоя Персона в соцсетях — это аватарка. Твоя Тень в закрытом телеграме — это ты. Позволь им встретиться.",
+      "Ты не «сломан», если у тебя нет мотивации. Ты просто в режиме энергосбережения.",
+      "Быть «сигмой» — это не про одиночество. Это про то, что тебе не нужно чужое одобрение.",
+      "Мемы — это новые архетипы. Но не забывай иногда выходить из матрицы в реальный мир.",
+      "Выгорание — это не лень. Это когда твоя оперативка забита чужими ожиданиями. Очисти кэш.",
+      "Оверсайз — это не просто тренд. Это твоя броня от мира, который хочет тебя прогнуть.",
+      "«Стресс: ноль» — это не когда всё хорошо. Это когда тебе уже пофиг. Есть разница.",
+      "Ты не обязан быть «продуктивным». Ты — человек, а не стартап.",
+      "Депрессия — это не эстетика. Это болезнь. И с ней можно и нужно идти к врачу.",
+      "Если тебе кажется, что все вокруг успешнее тебя — они просто лучше настраивают фильтры.",
+      "«Джокер» — это не тот, кто бунтует. Это тот, кто потерял себя. Не путай.",
+      "Твой сон — это не «слабость». Это твой личный бэкап.",
+      "Синхронистичность существует. Ты видишь этот код не случайно.",
+      "Если ты не знаешь, чего хочешь — это нормально. Мир слишком быстро меняется.",
+      "Не позволяй алгоритмам решать за тебя, что тебе нравится.",
+      "Твой путь индивидуации — это не бегство от людей, а поиск тех, кто поймет тебя без слов.",
+      "Ты можешь смеяться над «жопой» и грустить о высоком в один и тот же день. Это не безумие.",
+      "Иногда нужно просто сесть в пустыне, надеть наушники и остановиться.",
+      "Твоя уникальность — не в лайках. Она в том, что ты делаешь, когда никто не смотрит.",
+      "Тебе не нужно «находить себя». Ты уже здесь. Просто перестань убегать.",
+      "«Ветра нет» — это не про погоду. Это про тишину внутри, когда снаружи — шторм.",
+      "Ты не боишься работы. Ты боишься, что работа станет смыслом жизни.",
+      "Если тебе плохо, не обязательно писать об этом красиво. Можно просто сказать: «Мне больно».",
+      "Иногда «сдаться» — это стратегия. Откатиться до предыдущей версии и переустановить жизненные приоритеты.",
+      "Ты не должен быть «хорошим» для всех. Будь настоящим для себя.",
+      "Твой единственный враг — это тот, кто говорит тебе, что ты недостаточно хорош. (И часто это ты сам).",
+      "Цифровой детокс — это не луддитство. Это гигиена ума.",
+      "Ты не «потерянное поколение». Ты — поколение мостов. Ты знаешь и старый мир, и новый.",
+      "Сканируй этот код, но не забывай, что самое важное ты уже прочитал в себе.",
+      "Ветра нет. Жопа есть. Но ты — в порядке."
+    ];
+
+    const card = document.getElementById('card');
+    const thoughtEl = document.getElementById('thought');
+    const numEl = document.getElementById('num');
+
+    function render() {
+      const now = new Date();
+      const dayOfYear = Math.floor(
+        (now - new Date(now.getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24
+      );
+      const index = dayOfYear % thoughts.length;
+      thoughtEl.textContent = thoughts[index];
+      numEl.textContent = (index + 1) + ' / ' + thoughts.length;
+    }
+
+    render();
+
+    // Проверяем смену дня каждые 30 секунд — в полночь текст сменится сам
+    let lastDay = new Date().getDate();
+    setInterval(() => {
+      const now = new Date();
+      if (now.getDate() !== lastDay) {
+        lastDay = now.getDate();
+        card.classList.add('fade');
+        setTimeout(() => {
+          render();
+          card.classList.remove('fade');
+        }, 800);
+      }
+    }, 30000);
+  </script>
+
+</body>
+</html>
