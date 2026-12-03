@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Маме</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #fdf6ec;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      color: #4a3728;
+      padding: 20px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    .card {
+      background: #fffdf8;
+      border: 1px solid #e8d9c3;
+      border-radius: 16px;
+      padding: 40px 30px;
+      max-width: 450px;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(120, 90, 50, 0.12);
+      transition: opacity 0.8s ease;
+    }
+    .card.fade { opacity: 0; }
+    .thought {
+      font-size: 20px;
+      line-height: 1.55;
+      font-weight: 500;
+      margin-bottom: 30px;
+      min-height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .num {
+      font-size: 12px;
+      color: #b39b7d;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+      min-height: 15px;
+    }
+    .hint {
+      font-size: 12px;
+      color: #b39b7d;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      border-top: 1px solid #eadfcd;
+      padding-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card" id="card">
+    <div class="num" id="num"></div>
+    <div class="thought" id="thought"></div>
+    <div class="hint">С любовью, твоя семья</div>
+  </div>
+
+  <script>
+    const thoughts = [
+      "Я очень счастлив, что ты у меня есть.",
+      "Ты — центр нашей вселенной, наша точка опоры.",
+      "Твои носки греют не только ноги, но и сердце.",
+      "Спасибо за всё, что ты для нас делаешь.",
+      "Ты умеешь превратить простой лист бумаги в чудо.",
+      "Ты научила меня быть сильным, даже когда трудно.",
+      "С днём рождения, мама. Ты у меня самая лучшая.",
+      "Запах твоих пирожков — это запах моего детства и счастья.",
+      "Ты — лучшая мама, о которой можно только мечтать.",
+      "Ты — самое дорогое, что у меня есть.",
+      "Рядом с тобой любой дом становится родным.",
+      "Внуки бегут к тебе не за конфетами, а за твоей любовью.",
+      "Твои руки — это место, где всегда тепло и безопасно.",
+      "Ты всегда умеешь выслушать так, как никто другой.",
+      "Ты — мой главный пример того, как нужно любить жизнь.",
+      "Твоя улыбка лечит лучше любых лекарств.",
+      "Ты умеешь создать уют из ничего, просто своим присутствием.",
+      "Ты — самый светлый человек, которого я знаю.",
+      "Твоя доброта не знает границ.",
+      "Я тебя очень сильно люблю.",
+      "Твои вязаные игрушки и лебеди — это настоящие произведения искусства.",
+      "Ты всегда знаешь, что сказать, чтобы стало легче.",
+      "Ты умеешь радоваться мелочам, и это делает тебя по-настоящему богатой.",
+      "Твоя мудрость помогает нам находить правильные пути.",
+      "Твоя забота — это невидимая броня, которая защищает нас всю жизнь.",
+      "Твой голос в хоре — это то, что делает мир чуточку красивее.",
+      "Ты — пример того, как можно оставаться молодым душой в любом возрасте.",
+      "В каждой вещи, которую ты создаешь, живет частичка твоей души.",
+      "Спасибо тебе за то, что ты никогда не сдаешься.",
+      "Ты вкладываешь в свои поделки столько любви, что они становятся живыми."
+    ];
+
+    const card = document.getElementById('card');
+    const thoughtEl = document.getElementById('thought');
+    const numEl = document.getElementById('num');
+
+    function render() {
+      const now = new Date();
+      const dayOfYear = Math.floor(
+        (now - new Date(now.getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24
+      );
+      const index = dayOfYear % thoughts.length;
+      thoughtEl.textContent = thoughts[index];
+      numEl.textContent = (index + 1) + ' / ' + thoughts.length;
+    }
+
+    render();
+
+    let lastDay = new Date().getDate();
+    setInterval(() => {
+      const now = new Date();
+      if (now.getDate() !== lastDay) {
+        lastDay = now.getDate();
+        card.classList.add('fade');
+        setTimeout(() => {
+          render();
+          card.classList.remove('fade');
+        }, 800);
+      }
+    }, 30000);
+  </script>
+
+</body>
+</html>
