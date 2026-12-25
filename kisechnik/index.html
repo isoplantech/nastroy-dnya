@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Стул Судьбы — оракул по утренней форме</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="/icon-192.png">
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/service-worker.js'));
+}
+</script>
+<style>
+  :root {
+    --bg-color: #0a0a0a;
+    --text-color: #f0f0f0;
+    --accent: #e74c3c;
+    --gold: #d4a017;
+    --cyan: #00E5FF;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background-color: var(--bg-color);
+    background-image: linear-gradient(45deg, #111 25%, transparent 25%, transparent 75%, #111 75%, #111),
+                      linear-gradient(45deg, #111 25%, transparent 25%, transparent 75%, #111 75%, #111);
+    background-size: 40px 40px;
+    background-position: 0 0, 20px 20px;
+    color: var(--text-color);
+    font-family: 'Courier New', monospace;
+    text-align: center;
+    padding: 20px 14px 60px;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(20,20,20,0.8) 0%, rgba(0,0,0,0.96) 100%);
+    z-index: -1;
+    pointer-events: none;
+  }
+  .container {
+    background: rgba(0, 0, 0, 0.72);
+    border: 1px solid #333;
+    padding: 26px 16px;
+    border-radius: 10px;
+    box-shadow: 0 0 30px rgba(0,0,0,0.85);
+    max-width: 520px;
+    width: 100%;
+  }
+  h1 { font-size: 23px; letter-spacing: 3px; margin: 0 0 6px; text-shadow: 0 0 12px rgba(255,255,255,0.25); }
+  .sub { color: #888; font-size: 12px; margin-bottom: 18px; font-style: italic; }
+  button {
+    background: transparent;
+    color: var(--text-color);
+    border: 2px solid var(--text-color);
+    padding: 13px 20px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 6px;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+  }
+  button:hover { background: var(--text-color); color: #000; box-shadow: 0 0 15px rgba(255,255,255,0.45); }
+  button:active { transform: scale(0.98); }
+  button:disabled { opacity: 0.35; cursor: not-allowed; }
+  button.share-btn {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(231, 76, 60, 0.1);
+  }
+  button.share-btn:hover { background: var(--accent); color: #fff; box-shadow: 0 0 15px rgba(231,76,60,0.55); }
+  button.gold { border-color: var(--gold); color: var(--gold); background: rgba(212,160,23,0.08); }
+  button.gold:hover { background: var(--gold); color: #000; }
+  .card {
+    border: 2px solid #444;
+    border-radius: 10px;
+    background: rgba(15, 15, 15, 0.92);
+    padding: 20px 16px;
+    margin: 16px auto;
+    display: none;
+    animation: fadeIn 0.5s ease;
+    text-align: left;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .sym { font-size: 58px; margin: 4px 0 6px; text-align: center; text-shadow: 0 0 20px rgba(255,255,255,0.2); }
+  .name { font-size: 19px; font-weight: bold; margin-bottom: 10px; letter-spacing: 1px; color: #fff; text-align: center; }
+  .text { font-size: 14px; line-height: 1.65; white-space: pre-line; color: #ccc; margin-bottom: 14px; }
+  .form-badge {
+    display: inline-block;
+    font-size: 11px;
+    color: var(--cyan);
+    border: 1px solid rgba(0,229,255,0.35);
+    border-radius: 20px;
+    padding: 3px 10px;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  .status { color: var(--accent); font-size: 13px; margin: 14px 0; display: none; font-weight: bold; min-height: 20px; }
+  .status::after { content: ''; animation: dots 1.5s infinite; }
+  @keyframes dots { 0%,20% { content: ''; } 40% { content: '.'; } 60% { content: '..'; } 80%,100% { content: '...'; } }
+  a.share { color: #555; font-size: 10px; word-break: break-all; text-decoration: none; display: block; margin-top: 12px; }
+  a.share:hover { color: #888; }
+  img.qr { margin: 12px auto 0; image-rendering: pixelated; display: none; }
+  .hint { color: #4a4a4a; font-size: 11px; margin-top: 18px; line-height: 1.5; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+  .divider { border: none; border-top: 2px dashed #444; margin: 30px 0 22px; }
+  .daily-label { color: var(--cyan); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  .daily-note { color: #555; font-size: 11px; margin-top: 10px; font-style: italic; }
+  .chron { margin-top: 4px; text-align: left; }
+  .chron-item {
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 8px 0;
+    background: rgba(20,20,20,0.65);
+    font-size: 12px;
+  }
+  .chron-item .c-date { color: #666; font-size: 10px; }
+  .chron-item .c-name { color: #eee; font-weight: bold; margin: 3px 0; }
+  .chron-item .c-note { color: #999; font-style: italic; margin-top: 3px; white-space: pre-line; }
+  .chron-item .c-form { color: var(--cyan); font-size: 10px; }
+  .chron-item button { padding: 4px 9px; font-size: 10px; margin: 6px 4px 0 0; border-width: 1px; }
+  .chron-empty { color: #444; font-size: 12px; font-style: italic; padding: 8px 0; }
+  .section-title { font-size: 15px; letter-spacing: 2px; margin: 0 0 10px; color: #ccc; text-align: center; }
+
+  /* Форма стула */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .form-btn {
+    font-size: 11px;
+    padding: 10px 6px;
+    margin: 0;
+    border-width: 1px;
+    border-radius: 8px;
+    line-height: 1.3;
+    text-transform: none;
+  }
+  .form-btn.selected {
+    background: var(--cyan);
+    color: #000;
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px rgba(0,229,255,0.5);
+  }
+
+  /* Бородатый толкователь */
+  .beard {
+    border: 2px solid var(--gold);
+    border-radius: 10px;
+    background: rgba(25, 20, 8, 0.92);
+    padding: 18px 14px;
+    margin-top: 14px;
+    display: none;
+    animation: fadeIn 0.6s ease;
+  }
+  .beard-title { color: var(--gold); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; text-align: center; }
+  .beard-face { font-size: 40px; text-align: center; margin-bottom: 6px; }
+  .beard-line { font-size: 13px; line-height: 1.6; color: #ddd; margin: 8px 0; text-align: left; }
+  .beard-line b { color: var(--gold); }
+
+  /* Живой пульс */
+  .pulse-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 28px;
+    padding: 14px 10px;
+    border-top: 2px dashed #555;
+    font-size: 12px;
+    color: #888;
+  }
+  .pulse-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+    animation: pulse 1.6s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+  .live-clock { font-size: 18px; font-weight: bold; color: var(--cyan); letter-spacing: 1px; }
+  .since-last { font-size: 11px; color: #666; margin-top: 4px; }
+
+  @media (max-width: 360px) {
+    .form-grid { grid-template-columns: repeat(2, 1fr); }
+    h1 { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>СТУЛ СУДЬБЫ</h1>
+    <div class="sub">оракул по утренней форме · ицзин для санузла</div>
+
+    <!-- ГЕКСАГРАММА ДНЯ -->
+    <div class="daily-label">☀ Гексаграмма дня</div>
+    <button onclick="openDaily()" id="btn-daily">Открыть</button>
+    <div class="daily-note">Каждый сеанс — новая гексаграмма. Стул ведь бывает не один раз на дню.</div>
+    <div class="card" id="daily-card">
+      <div class="sym" id="d-sym"></div>
+      <div class="name" id="d-name"></div>
+      <div class="text" id="d-text"></div>
+      <div class="actions">
+        <button class="share-btn" onclick="shareDaily()">📤 Поделиться</button>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- ФОРМА СТУЛА -->
+    <div class="section-title">🧻 Какова форма?</div>
+    <div class="form-grid" id="form-grid">
+      <button class="form-btn" data-form="Крепкая колбаска">🌭 Крепкая колбаска</button>
+      <button class="form-btn" data-form="Мягкое облако">☁️ Мягкое облако</button>
+      <button class="form-btn" data-form="Змеиный виток">🐍 Змеиный виток</button>
+      <button class="form-btn" data-form="Гранулы-горошины">🫛 Гранулы-горошины</button>
+      <button class="form-btn" data-form="Золотая гора">⛰️ Золотая гора</button>
+      <button class="form-btn" data-form="Рассыпчатый песок">🏖️ Рассыпчатый песок</button>
+    </div>
+    <div class="hint">Выбери, что ближе к истине. Форма влияет на гексаграмму — как погода на урожай.</div>
+
+    <hr class="divider">
+
+    <!-- ОСНОВНОЙ ОРАКУЛ -->
+    <button onclick="document.getElementById('file').click()" id="btn-start">Сделать фото / загрузить</button>
+    <input type="file" id="file" accept="image/*" capture="environment" hidden>
+    <div class="status" id="status"></div>
+    <div class="card" id="card">
+      <div class="form-badge" id="card-form"></div>
+      <div class="sym" id="sym"></div>
+      <div class="name" id="name"></div>
+      <div class="text" id="text"></div>
+      <div class="actions">
+        <button class="gold" onclick="openBeard()">🧔 Позвать толкователя</button>
+        <button class="share-btn" onclick="shareUniversal()">📤 Поделиться</button>
+        <button onclick="reset()">🎲 Новый сеанс</button>
+      </div>
+      <a class="share" id="share" href="#">Ссылка на это предсказание</a>
+      <img class="qr" id="qr" alt="QR">
+    </div>
+
+    <!-- БОРОДАТЫЙ ТОЛКОВАТЕЛЬ -->
+    <div class="beard" id="beard">
+      <div class="beard-face">🧔</div>
+      <div class="beard-title">Толкователь Ицзин</div>
+      <div class="beard-line" id="beard-start"></div>
+      <div class="beard-line" id="beard-mid"></div>
+      <div class="beard-line" id="beard-end"></div>
+      <div class="actions">
+        <button onclick="closeBeard()">Спасибо, борода</button>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- ХРОНИКА -->
+    <div class="section-title">📜 Хроника</div>
+    <div class="chron" id="chron"></div>
+    <div id="chron-actions" style="display:none; text-align:center;">
+      <button onclick="clearChron()" style="font-size:10px; padding:6px 12px; border-color:#555; color:#777;">Очистить хронику</button>
+    </div>
+
+    <div class="hint">Фото никуда не отправляется — это между тобой, фарфором и судьбой.</div>
+  </div>
+
+  <!-- ЖИВОЙ ПУЛЬС -->
+  <div class="pulse-bar">
+    <div class="pulse-dot" id="pulse-dot"></div>
+    <div>
+      <div class="live-clock" id="live-clock">Загрузка...</div>
+      <div class="since-last" id="since-last"></div>
+    </div>
+  </div>
+
+<script>
+const WEB_URL = 'https://stinkyqr.ru/';
+
+const HEXAGRAMS = [
+ {sym:"✈️", name:"ГЕКСАГРАММА САМОЛЁТА", text:"Небесная летунья.\nДень взлетит, но не забирайся выше третьего этажа планов: багаж перегружен. Отпусти лишнее — приземлишься мягко.", start:"Сейчас ты в разбеге.", mid:"Середина пути — турбулентность.", end:"Приземление мягкое, если не спорить с диспетчером."},
+ {sym:"⛰️", name:"ГЕКСАГРАММА ГОРЫ", text:"Неподвижная гора.\nСегодня главное — устоять. Кто не суетится, тот и не скатывается. Слева уступ, справа знак «не курить» на камне.", start:"Стоишь у подножия.", mid:"Подъём ровный, но долгий.", end:"Вершина близко — не смотри вниз."},
+ {sym:"🐉", name:"ГЕКСАГРАММА ДРАКОНА", text:"Спящий дракон.\nОн не в духе — не буди, пока не допьёшь утренний чай. После полудня удача прилетит с той стороны, откуда ветер.", start:"Дракон спит.", mid:"Он открыл один глаз.", end:"Полдень — твой час."},
+ {sym:"⭕", name:"ГЕКСАГРАММА КОЛЬЦА", text:"Кольцо без конца.\nДень закольцевался: то, что утром, вернётся вечером, но уже смешнее. Не рви круг — разрежь его делом.", start:"Круг замкнулся утром.", mid:"Середина — та же точка.", end:"Вечером — смех над собой."},
+ {sym:"🏝️", name:"ГЕКСАГРАММА ОСТРОВА", text:"Одинокий остров.\nТебя не замечают не потому, что ты плох, а потому, что карты устарели. Приди и поправь карту — покажут.", start:"Ты на острове.", mid:"Карта устарела.", end:"Тебя увидят к вечеру."},
+ {sym:"⛵", name:"ГЕКСАГРАММА КОРАБЛЯ", text:"Плывущий корабль.\nХорошее время отплыть от берега мелких споров. Глубже — спокойнее. Но якорь держи в кармане.", start:"Отплытие.", mid:"Открытая вода.", end:"Глубина — спокойствие."},
+ {sym:"🐍", name:"ГЕКСАГРАММА ЗМЕИ", text:"Змея, сбрасывающая кожу.\nСтарое слезет само, если не цепляться. К вечеру новая кожа блестит — не скрывать.", start:"Старая кожа.", mid:"Линька.", end:"Новая кожа блестит."},
+ {sym:"👑", name:"ГЕКСАГРАММА КОРОНЫ", text:"Корона на подушке.\nСегодня тебе несут власть — маленькую, локальную. Властвуй над своим расписанием, и всё будет спокойно.", start:"Корона рядом.", mid:"Власть локальна.", end:"Спокойный вечер."},
+ {sym:"🌉", name:"ГЕКСАГРАММА МОСТА", text:"Мост через туман.\nШаг в туман — не риск, если мост есть. Проверь опоры: кто-то уже подпилил твой выходной.", start:"Туман.", mid:"Проверь опоры.", end:"Мост выдержит."},
+ {sym:"🪺", name:"ГЕКСАГРАММА ГНЕЗДА", text:"Гнездо на ветру.\nДом держится не гвоздями, а привычкой возвращаться. Сегодня вернись раньше — ветер проверяет на прочность.", start:"Ветер.", mid:"Гнездо скрипит.", end:"Возвращайся раньше."},
+ {sym:"🔨", name:"ГЕКСАГРАММА МОЛОТА", text:"Молот правды.\nГвоздь, который забивался три года, войдёт с одного удара. Бей уверенно, но не по пальцам.", start:"Гвоздь виден.", mid:"Один удар.", end:"Не по пальцам."},
+ {sym:"⭐", name:"ГЕКСАГРАММА ЗВЕЗДЫ", text:"Падающая звезда.\nЖелание сбудется, если загадать до конца обеда. Опоздаешь — сбудется чужое.", start:"Загадай сейчас.", mid:"До обеда.", end:"Звезда упала."},
+ {sym:"🐊", name:"ГЕКСАГРАММА КРОКОДИЛА", text:"Крокодил в пруду.\nВода выглядит спокойной, но улыбка у неё широкая. Сегодня не плавай в чужих обещаниях — береги зубы.", start:"Пруд спокоен.", mid:"Улыбка широкая.", end:"Не плавай в обещаниях."},
+ {sym:"🐌", name:"ГЕКСАГРАММА УЛИТКИ", text:"Улитка с рюкзаком.\nМедленно — не значит мимо. Ты придёшь раньше тех, кто бегал вокруг. Дом у тебя теперь всегда с собой.", start:"Медленный старт.", mid:"Ты уже впереди.", end:"Дом с собой."},
+ {sym:"🍴", name:"ГЕКСАГРАММА ВИЛКИ", text:"Две дороги расходятся, как зубья вилки.\nОбе ведут к супу. Выбирай не ту, что короче, а ту, что вкуснее.", start:"Развилка.", mid:"Обе к супу.", end:"Выбирай вкуснее."},
+ {sym:"🦢", name:"ГЕКСАГРАММА ГУСЯ", text:"Гусь на льду.\nШаг уверенный, но скользкий. Иди гусиным шагом — так устойчивее и смешнее.", start:"Лёд.", mid:"Гусиный шаг.", end:"Устойчиво и смешно."},
+ {sym:"☸️", name:"ГЕКСАГРАММА КОЛЕСА", text:"Круглое колесо.\nСегодня всё крутится само, если не мешать. Хороший день, чтобы изобрести заново то же самое, но лучше.", start:"Колесо крутится.", mid:"Не мешай.", end:"Изобрети заново."},
+ {sym:"⛲", name:"ГЕКСАГРАММА ФОНТАНА", text:"Фонтан во дворе.\nТому, кто сдерживал слишком долго, сегодня можно выплеснуться. Но не на стол начальства.", start:"Сдерживался.", mid:"Пора выплеснуться.", end:"Не на начальство."},
+ {sym:"🕯️", name:"ГЕКСАГРАММА СВЕЧИ", text:"Свеча на ветру.\nОгонь дрожит, но не гаснет. Вечером выяснится: ветер был не против тебя, а за.", start:"Огонь дрожит.", mid:"Ветер силён.", end:"Ветер был за тебя."},
+ {sym:"🍄", name:"ГЕКСАГРАММА ГРИБА", text:"Гриб под дождём.\nВырос за ночь без усилий — вот и тебе кое-что вырастет. Главное — не срезать раньше времени.", start:"Дождь.", mid:"Растёт само.", end:"Не срезай рано."}
+];
+
+const FORM_MODS = {
+  "Крепкая колбаска": { offset: 0, note: "форма крепкая — судьба устойчива" },
+  "Мягкое облако": { offset: 3, note: "форма мягкая — судьба податлива" },
+  "Змеиный виток": { offset: 6, note: "форма витая — судьба петляет" },
+  "Гранулы-горошины": { offset: 9, note: "форма зернистая — судьба дробится" },
+  "Золотая гора": { offset: 12, note: "форма горная — судьба восходит" },
+  "Рассыпчатый песок": { offset: 15, note: "форма сыпучая — судьба рассыпается на выборы" }
+};
+
+let currentHexIndex = -1;
+let selectedForm = null;
+
+function playMysticSound() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AC();
+    const o1 = ctx.createOscillator(), g1 = ctx.createGain();
+    o1.type = 'sine'; o1.frequency.setValueAtTime(110, ctx.currentTime);
+    o1.frequency.exponentialRampToValueAtTime(55, ctx.currentTime + 2);
+    g1.gain.setValueAtTime(0, ctx.currentTime);
+    g1.gain.linearRampToValueAtTime(0.3, ctx.currentTime + 0.1);
+    g1.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 2);
+    o1.connect(g1); g1.connect(ctx.destination); o1.start(); o1.stop(ctx.currentTime + 2);
+    const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+    o2.type = 'triangle'; o2.frequency.setValueAtTime(880, ctx.currentTime);
+    g2.gain.setValueAtTime(0, ctx.currentTime);
+    g2.gain.linearRampToValueAtTime(0.1, ctx.currentTime + 0.05);
+    g2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 2);
+    o2.connect(g2); g2.connect(ctx.destination); o2.start(); o2.stop(ctx.currentTime + 2);
+  } catch(e) {}
+}
+
+function playSuccessSound() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AC();
+    [261.63, 329.63, 392.00, 523.25].forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, ctx.currentTime + i*0.1);
+      g.gain.linearRampToValueAtTime(0.2, ctx.currentTime + i*0.1 + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i*0.1 + 1);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + i*0.1); o.stop(ctx.currentTime + i*0.1 + 1);
+    });
+  } catch(e) {}
+}
+
+/* ---------- ФОРМА ---------- */
+document.querySelectorAll('.form-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.form-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedForm = btn.dataset.form;
+  });
+});
+
+function pickHexByForm() {
+  const base = Math.floor(Math.random() * HEXAGRAMS.length);
+  if (!selectedForm) return base;
+  const mod = FORM_MODS[selectedForm]?.offset || 0;
+  return (base + mod) % HEXAGRAMS.length;
+}
+
+/* ---------- ОСНОВНОЙ ОРАКУЛ ---------- */
+function show(i) {
+  currentHexIndex = i;
+  const h = HEXAGRAMS[i];
+  document.getElementById('card-form').textContent = selectedForm ? ('Форма: ' + selectedForm) : 'Форма не указана';
+  document.getElementById('sym').textContent = h.sym;
+  document.getElementById('name').textContent = h.name;
+  document.getElementById('text').textContent = h.text;
+  const link = WEB_URL + '#p' + i;
+  document.getElementById('share').href = link;
+  document.getElementById('share').textContent = link;
+  const qr = document.getElementById('qr');
+  if (location.protocol === 'file:') {
+    qr.style.display = 'none';
+  } else {
+    qr.onload = () => { qr.style.display = 'block'; };
+    qr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent(link) + '&color=ffffff&bgcolor=0a0a0a';
+  }
+  document.getElementById('card').style.display = 'block';
+  document.getElementById('btn-start').style.display = 'none';
+  document.getElementById('beard').style.display = 'none';
+  addChron('🚽', h, selectedForm ? ('форма: ' + selectedForm) : '', selectedForm || '');
+  playSuccessSound();
+}
+
+function reset() {
+  currentHexIndex = -1;
+  selectedForm = null;
+  document.querySelectorAll('.form-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('card').style.display = 'none';
+  document.getElementById('beard').style.display = 'none';
+  document.getElementById('btn-start').style.display = 'inline-block';
+  history.replaceState(null, '', location.pathname);
+  document.getElementById('file').value = '';
+}
+
+function shareUniversal() {
+  if (currentHexIndex === -1) return;
+  const h = HEXAGRAMS[currentHexIndex];
+  const formLine = selectedForm ? `\nФорма: ${selectedForm}` : '';
+  const text = `Мой Стул Судьбы предсказал:${formLine}\n\n${h.sym} ${h.name}\n\n${h.text}`;
+  const url = WEB_URL + '#p' + currentHexIndex;
+  const fullText = `${text}\n\nСсылка: ${url}`;
+  if (navigator.share) {
+    navigator.share({ title: 'Стул Судьбы', text: text, url: url }).catch(()=>{});
+  } else {
+    navigator.clipboard.writeText(fullText).then(() => alert('Скопировано в буфер!')).catch(() => prompt('Скопируй:', fullText));
+  }
+}
+
+/* ---------- ТОЛКОВАТЕЛЬ ---------- */
+function openBeard() {
+  if (currentHexIndex === -1) return;
+  const h = HEXAGRAMS[currentHexIndex];
+  document.getElementById('beard-start').innerHTML = `<b>Начало:</b> ${h.start || 'Ситуация только завязывается.'}`;
+  document.getElementById('beard-mid').innerHTML = `<b>Середина:</b> ${h.mid || 'Держи курс.'}`;
+  document.getElementById('beard-end').innerHTML = `<b>Итог:</b> ${h.end || 'Всё разрешится само.'}`;
+  document.getElementById('beard').style.display = 'block';
+  document.getElementById('beard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function closeBeard() {
+  document.getElementById('beard').style.display = 'none';
+}
+
+/* ---------- ГЕКСАГРАММА ДНЯ ---------- */
+function openDaily() {
+  const h = HEXAGRAMS[Math.floor(Math.random() * HEXAGRAMS.length)];
+  document.getElementById('d-sym').textContent = h.sym;
+  document.getElementById('d-name').textContent = h.name;
+  document.getElementById('d-text').textContent = h.text;
+  document.getElementById('daily-card').style.display = 'block';
+  document.getElementById('btn-daily').textContent = 'Новая гексаграмма';
+  addChron('☀', h, '', '');
+  playSuccessSound();
+}
+
+function shareDaily() {
+  const h = {
+    sym: document.getElementById('d-sym').textContent,
+    name: document.getElementById('d-name').textContent,
+    text: document.getElementById('d-text').textContent
+  };
+  const text = `Гексаграмма дня от Стула Судьбы:\n\n${h.sym} ${h.name}\n\n${h.text}\n\nПопробовать самому: ${WEB_URL}`;
+  if (navigator.share) {
+    navigator.share({ title: 'Стул Судьбы', text: text }).catch(()=>{});
+  } else {
+    navigator.clipboard.writeText(text).then(() => alert('Скопировано!')).catch(() => prompt('Скопируй:', text));
+  }
+}
+
+/* ---------- ХРОНИКА ---------- */
+function loadChron() {
+  try { return JSON.parse(localStorage.getItem('ss_chronicle') || '[]'); }
+  catch(e) { return []; }
+}
+function saveChron(list) {
+  try {
+    if (list.length > 100) list = list.slice(list.length - 100);
+    localStorage.setItem('ss_chronicle', JSON.stringify(list));
+  } catch(e) {}
+}
+function addChron(tag, h, note, form) {
+  const list = loadChron();
+  list.push({ t: Date.now(), tag: tag, s: h.sym, n: h.name, note: note || '', form: form || '' });
+  saveChron(list);
+  renderChron();
+}
+function renderChron() {
+  const box = document.getElementById('chron');
+  const list = loadChron();
+  box.innerHTML = '';
+  document.getElementById('chron-actions').style.display = list.length ? 'block' : 'none';
+  if (!list.length) {
+    const empty = document.createElement('div');
+    empty.className = 'chron-empty';
+    empty.textContent = 'Пока пусто. Судьба ещё не начинала разговор.';
+    box.appendChild(empty);
+    return;
+  }
+  list.slice().reverse().forEach((item, idxRev) => {
+    const idx = list.length - 1 - idxRev;
+    const d = new Date(item.t);
+    const ds = d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const div = document.createElement('div');
+    div.className = 'chron-item';
+    const meta = document.createElement('div');
+    meta.className = 'c-date';
+    meta.textContent = item.tag + ' ' + ds;
+    div.appendChild(meta);
+    if (item.form) {
+      const fm = document.createElement('div');
+      fm.className = 'c-form';
+      fm.textContent = 'Форма: ' + item.form;
+      div.appendChild(fm);
+    }
+    const nm = document.createElement('div');
+    nm.className = 'c-name';
+    nm.textContent = item.s + ' ' + item.n;
+    div.appendChild(nm);
+    if (item.note) {
+      const nt = document.createElement('div');
+      nt.className = 'c-note';
+      nt.textContent = item.note;
+      div.appendChild(nt);
+    }
+    const btnNote = document.createElement('button');
+    btnNote.textContent = item.note ? 'Изменить заметку' : 'Заметка';
+    btnNote.onclick = () => {
+      const val = prompt('Что судьба имела в виду?', item.note || '');
+      if (val === null) return;
+      list[idx].note = val.trim();
+      saveChron(list);
+      renderChron();
+    };
+    div.appendChild(btnNote);
+    const btnDel = document.createElement('button');
+    btnDel.textContent = '✕';
+    btnDel.onclick = () => {
+      list.splice(idx, 1);
+      saveChron(list);
+      renderChron();
+    };
+    div.appendChild(btnDel);
+    box.appendChild(div);
+  });
+}
+function clearChron() {
+  if (!confirm('Стереть всю хронику предсказаний?')) return;
+  saveChron([]);
+  renderChron();
+}
+
+/* ---------- ЖИВОЙ ПУЛЬС ---------- */
+function updateClock() {
+  const now = new Date();
+  const timeString = now.toLocaleString('ru-RU', {
+    day: '2-digit', month: '2-digit', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  });
+  document.getElementById('live-clock').innerText = timeString;
+  const list = loadChron();
+  const last = list.length ? list[list.length - 1].t : null;
+  const sinceEl = document.getElementById('since-last');
+  if (last) {
+    const diff = Math.floor((Date.now() - last) / 1000);
+    const mins = Math.floor(diff / 60);
+    const secs = diff % 60;
+    sinceEl.textContent = `с последнего сеанса: ${mins} мин ${secs} сек`;
+  } else {
+    sinceEl.textContent = 'сеансов ещё не было';
+  }
+  const dot = document.getElementById('pulse-dot');
+  const hour = now.getHours();
+  if (hour >= 6 && hour < 12) dot.style.background = '#f1c40f';
+  else if (hour >= 12 && hour < 18) dot.style.background = '#00E5FF';
+  else dot.style.background = '#9b59b6';
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+/* ---------- ИНИЦИАЛИЗАЦИЯ ---------- */
+const hash = location.hash;
+if (hash.startsWith('#p')) {
+  const i = parseInt(hash.slice(2), 10);
+  if (i >= 0 && i < HEXAGRAMS.length) {
+    const st = document.getElementById('status');
+    st.textContent = 'Расшифровываю послание из прошлого';
+    st.style.display = 'block';
+    setTimeout(() => {
+      st.style.display = 'none';
+      show(i);
+    }, 1000);
+  }
+}
+
+document.getElementById('file').addEventListener('change', function () {
+  if (!this.files.length) return;
+  const st = document.getElementById('status');
+  st.textContent = 'Считываю пиксели, консультируюсь с духами Ицзина';
+  st.style.display = 'block';
+  playMysticSound();
+  setTimeout(() => {
+    st.style.display = 'none';
+    show(pickHexByForm());
+  }, 2500);
+});
+
+renderChron();
+</script>
+</body>
+</html>
