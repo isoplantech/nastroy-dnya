@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Стул Судьбы — оракул по утренней форме</title>
+<title>Стул Судьбы — предсказание по утренней форме</title>
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="/icon-192.png">
@@ -30,7 +30,7 @@ if ('serviceWorker' in navigator) {
     color: var(--text-color);
     font-family: 'Courier New', monospace;
     text-align: center;
-    padding: 20px 14px 60px;
+    padding: 20px 14px 70px;
     margin: 0;
     min-height: 100vh;
     display: flex;
@@ -42,12 +42,12 @@ if ('serviceWorker' in navigator) {
     content: '';
     position: fixed;
     inset: 0;
-    background: radial-gradient(circle at center, rgba(20,20,20,0.8) 0%, rgba(0,0,0,0.96) 100%);
+    background: radial-gradient(circle at center, rgba(20,20,20,0.82) 0%, rgba(0,0,0,0.97) 100%);
     z-index: -1;
     pointer-events: none;
   }
   .container {
-    background: rgba(0, 0, 0, 0.72);
+    background: rgba(0, 0, 0, 0.74);
     border: 1px solid #333;
     padding: 26px 16px;
     border-radius: 10px;
@@ -83,6 +83,7 @@ if ('serviceWorker' in navigator) {
   button.share-btn:hover { background: var(--accent); color: #fff; box-shadow: 0 0 15px rgba(231,76,60,0.55); }
   button.gold { border-color: var(--gold); color: var(--gold); background: rgba(212,160,23,0.08); }
   button.gold:hover { background: var(--gold); color: #000; }
+
   .card {
     border: 2px solid #444;
     border-radius: 10px;
@@ -113,7 +114,7 @@ if ('serviceWorker' in navigator) {
   a.share { color: #555; font-size: 10px; word-break: break-all; text-decoration: none; display: block; margin-top: 12px; }
   a.share:hover { color: #888; }
   img.qr { margin: 12px auto 0; image-rendering: pixelated; display: none; }
-  .hint { color: #4a4a4a; font-size: 11px; margin-top: 18px; line-height: 1.5; }
+  .hint { color: #4a4a4a; font-size: 11px; margin-top: 16px; line-height: 1.5; }
   .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
   .divider { border: none; border-top: 2px dashed #444; margin: 30px 0 22px; }
   .daily-label { color: var(--cyan); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
@@ -135,21 +136,26 @@ if ('serviceWorker' in navigator) {
   .chron-empty { color: #444; font-size: 12px; font-style: italic; padding: 8px 0; }
   .section-title { font-size: 15px; letter-spacing: 2px; margin: 0 0 10px; color: #ccc; text-align: center; }
 
-  /* Форма стула */
+  /* 6 прямоугольничков формы */
   .form-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
     margin: 12px 0;
   }
   .form-btn {
-    font-size: 11px;
-    padding: 10px 6px;
+    font-size: 12px;
+    padding: 12px 10px;
     margin: 0;
     border-width: 1px;
-    border-radius: 8px;
-    line-height: 1.3;
+    border-radius: 6px;
+    line-height: 1.35;
     text-transform: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 54px;
   }
   .form-btn.selected {
     background: var(--cyan);
@@ -162,14 +168,20 @@ if ('serviceWorker' in navigator) {
   .beard {
     border: 2px solid var(--gold);
     border-radius: 10px;
-    background: rgba(25, 20, 8, 0.92);
+    background: rgba(25, 20, 8, 0.94);
     padding: 18px 14px;
     margin-top: 14px;
     display: none;
     animation: fadeIn 0.6s ease;
   }
   .beard-title { color: var(--gold); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; text-align: center; }
-  .beard-face { font-size: 40px; text-align: center; margin-bottom: 6px; }
+  .beard-face {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 8px;
+    display: block;
+    filter: drop-shadow(0 0 10px rgba(212,160,23,0.35));
+  }
   .beard-line { font-size: 13px; line-height: 1.6; color: #ddd; margin: 8px 0; text-align: left; }
   .beard-line b { color: var(--gold); }
 
@@ -198,8 +210,8 @@ if ('serviceWorker' in navigator) {
   .live-clock { font-size: 18px; font-weight: bold; color: var(--cyan); letter-spacing: 1px; }
   .since-last { font-size: 11px; color: #666; margin-top: 4px; }
 
-  @media (max-width: 360px) {
-    .form-grid { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 340px) {
+    .form-grid { grid-template-columns: 1fr; }
     h1 { font-size: 19px; }
   }
 </style>
@@ -224,7 +236,7 @@ if ('serviceWorker' in navigator) {
 
     <hr class="divider">
 
-    <!-- ФОРМА СТУЛА -->
+    <!-- ФОРМА СТУЛА: 6 прямоугольничков -->
     <div class="section-title">🧻 Какова форма?</div>
     <div class="form-grid" id="form-grid">
       <button class="form-btn" data-form="Крепкая колбаска">🌭 Крепкая колбаска</button>
@@ -256,9 +268,28 @@ if ('serviceWorker' in navigator) {
       <img class="qr" id="qr" alt="QR">
     </div>
 
-    <!-- БОРОДАТЫЙ ТОЛКОВАТЕЛЬ -->
+    <!-- БОРОДАТЫЙ ТОЛКОВАТЕЛЬ С SVG -->
     <div class="beard" id="beard">
-      <div class="beard-face">🧔</div>
+      <svg class="beard-face" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="Бородатый толкователь">
+        <!-- капюшон/фон -->
+        <circle cx="60" cy="60" r="54" fill="#1b1508"/>
+        <!-- лицо -->
+        <circle cx="60" cy="52" r="26" fill="#e8b48a"/>
+        <!-- волосы -->
+        <path d="M34 52 Q32 20 60 18 Q88 20 86 52 Q80 34 60 34 Q40 34 34 52Z" fill="#6b4423"/>
+        <!-- борода -->
+        <path d="M36 58 Q38 98 60 108 Q82 98 84 58 Q76 76 60 76 Q44 76 36 58Z" fill="#6b4423"/>
+        <!-- усы -->
+        <path d="M48 63 Q60 69 72 63" stroke="#4a2e14" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <!-- глаза -->
+        <circle cx="50" cy="50" r="3" fill="#1a1a1a"/>
+        <circle cx="70" cy="50" r="3" fill="#1a1a1a"/>
+        <!-- брови мудреца -->
+        <path d="M43 43 Q50 40 56 43" stroke="#6b4423" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M64 43 Q70 40 77 43" stroke="#6b4423" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <!-- золотая лента/знак -->
+        <path d="M46 28 Q60 22 74 28" stroke="#d4a017" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      </svg>
       <div class="beard-title">Толкователь Ицзин</div>
       <div class="beard-line" id="beard-start"></div>
       <div class="beard-line" id="beard-mid"></div>
@@ -316,12 +347,12 @@ const HEXAGRAMS = [
 ];
 
 const FORM_MODS = {
-  "Крепкая колбаска": { offset: 0, note: "форма крепкая — судьба устойчива" },
-  "Мягкое облако": { offset: 3, note: "форма мягкая — судьба податлива" },
-  "Змеиный виток": { offset: 6, note: "форма витая — судьба петляет" },
-  "Гранулы-горошины": { offset: 9, note: "форма зернистая — судьба дробится" },
-  "Золотая гора": { offset: 12, note: "форма горная — судьба восходит" },
-  "Рассыпчатый песок": { offset: 15, note: "форма сыпучая — судьба рассыпается на выборы" }
+  "Крепкая колбаска": { offset: 0 },
+  "Мягкое облако": { offset: 3 },
+  "Змеиный виток": { offset: 6 },
+  "Гранулы-горошины": { offset: 9 },
+  "Золотая гора": { offset: 12 },
+  "Рассыпчатый песок": { offset: 15 }
 };
 
 let currentHexIndex = -1;
