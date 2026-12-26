@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Слово на день — Приглашение</title>
+<style>
+  :root{
+    --bg:#f4ecd8; --ink:#2b2118; --gold:#b8862b; --accent:#7a3e1d;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:Georgia,"Times New Roman",serif;
+    background:radial-gradient(circle at top,#fff8e7,var(--bg));
+    color:var(--ink); min-height:100vh; display:flex;
+    align-items:center; justify-content:center; padding:20px;
+  }
+  .card{
+    max-width:520px; width:100%; background:rgba(255,255,255,.78);
+    border:1px solid rgba(184,134,43,.5); border-radius:20px;
+    padding:28px; box-shadow:0 18px 40px rgba(60,40,10,.16);
+    text-align:center; position:relative; overflow:hidden;
+  }
+  .card::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:4px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .badge{
+    display:inline-block; padding:4px 10px; border-radius:999px;
+    border:1px solid rgba(184,134,43,.55); font-size:.75rem;
+    letter-spacing:1px; text-transform:uppercase; opacity:.8;
+    margin-bottom:14px;
+  }
+  h1{font-size:1.55rem; margin:0 0 6px; color:var(--accent);}
+  .sub{font-size:.9rem; opacity:.75; margin-bottom:18px;}
+  .image-wrap{
+    margin:0 auto 18px; width:100%; max-width:320px;
+    border-radius:14px; overflow:hidden;
+    border:1px solid rgba(184,134,43,.4);
+    background:linear-gradient(135deg,#f9f1dc,#e8d9b5);
+    aspect-ratio:16/10; display:flex; align-items:center;
+    justify-content:center; position:relative;
+  }
+  .image-wrap img{
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+  .image-fallback{
+    font-size:.85rem; opacity:.65; padding:20px; line-height:1.4;
+  }
+  .quote{
+    font-size:1.1rem; line-height:1.5; font-style:italic;
+    margin:14px 0 6px; color:#3a2a1a;
+  }
+  .ref{
+    font-size:.85rem; opacity:.7; margin-bottom:20px;
+  }
+  .actions{display:flex; flex-direction:column; gap:10px; margin-top:6px;}
+  a.btn{
+    display:inline-block; text-decoration:none; padding:14px 18px;
+    border-radius:12px; font-size:1.02rem; transition:.2s;
+    background:var(--accent); color:#fff8e7;
+  }
+  a.btn.secondary{
+    background:transparent; color:var(--accent);
+    border:1px solid var(--accent);
+  }
+  a.btn:hover{transform:translateY(-1px); opacity:.92;}
+  .small{font-size:.75rem; opacity:.55; margin-top:18px; line-height:1.4;}
+  .dots{display:flex; gap:6px; justify-content:center; margin-top:16px;}
+  .dot{width:6px; height:6px; border-radius:50%; background:rgba(184,134,43,.35);}
+  .dot.active{background:var(--gold);}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="badge">Слово на день</div>
+  <h1 id="title">Тихое приглашение</h1>
+  <div class="sub" id="subtitle">Один стих. Одна минута. На весь день.</div>
+
+  <div class="image-wrap" id="imageWrap">
+    <!-- Картинка подставляется через JS или запасной вариант -->
+    <div class="image-fallback" id="fallback">Свет свечи, пергамент и тишина</div>
+  </div>
+
+  <div class="quote" id="quote">«Слово Твоё — светильник ноге моей»</div>
+  <div class="ref" id="ref">Пс. 118:105</div>
+
+  <div class="actions">
+    <a class="btn" href="https://vk.ru/slovo_na_den" target="_blank" rel="noopener">
+      Перейти в сообщество ВК
+    </a>
+    <a class="btn secondary" href="https://www.bible.com/ru" target="_blank" rel="noopener">
+      Открыть Библию
+    </a>
+  </div>
+
+  <div class="small">
+    «Слово Твоё — светильник ноге моей» · Пс. 118:105<br>
+    Наведите камеру на QR — и вы уже здесь.
+  </div>
+
+  <div class="dots" id="dots"></div>
+</div>
+
+<script>
+// 6 пригласительных стихов (цикл каждые 6 дней)
+const slides = [
+  {
+    title: "Свет на день",
+    subtitle: "Один стих. Одна минута. На весь день.",
+    quote: "«Слово Твоё — светильник ноге моей и свет стезе моей»",
+    ref: "Псалом 118:105",
+    img: "./assets/1.jpg",
+    fallback: "Свет свечи и раскрытая книга"
+  },
+  {
+    title: "Придите ко Мне",
+    subtitle: "Тишина и Слово ждут вас.",
+    quote: "«Придите ко Мне все труждающиеся и обременённые, и Я успокою вас»",
+    ref: "Евангелие от Матфея 11:28",
+    img: "./assets/2.jpg",
+    fallback: "Тёплый луч на пергаменте"
+  },
+  {
+    title: "Благая весть",
+    subtitle: "Просто откройте следующую главу.",
+    quote: "«Ибо так возлюбил Бог мир, что отдал Сына Своего Единородного»",
+    ref: "Евангелие от Иоанна 3:16",
+    img: "./assets/3.jpg",
+    fallback: "Золото и тень на страницах"
+  },
+  {
+    title: "Хлеб насущный",
+    subtitle: "Не спешите. Прочитайте медленно.",
+    quote: "«Хлеб наш насущный дай нам на сей день»",
+    ref: "Евангелие от Матфея 6:11",
+    img: "./assets/4.jpg",
+    fallback: "Старинная книга и перо"
+  },
+  {
+    title: "Свет миру",
+    subtitle: "Возьмите слово с собой на день.",
+    quote: "«Вы — свет мира. Не может укрыться город, стоящий на верху горы»",
+    ref: "Евангелие от Матфея 5:14",
+    img: "./assets/5.jpg",
+    fallback: "Рассвет над тихим городом"
+  },
+  {
+    title: "Любовь",
+    subtitle: "Начните с одной главы.",
+    quote: "«Любите врагов ваших, благословляйте проклинающих вас»",
+    ref: "Евангелие от Матфея 5:44",
+    img: "./assets/6.jpg",
+    fallback: "Тёплое золотое свечение"
+  }
+];
+
+const today = new Date();
+const epochDay = Math.floor(today.getTime() / 86400000);
+const index = epochDay % slides.length;
+const s = slides[index];
+
+document.getElementById('title').textContent = s.title;
+document.getElementById('subtitle').textContent = s.subtitle;
+document.getElementById('quote').textContent = s.quote;
+document.getElementById('ref').textContent = s.ref;
+
+// Картинка с fallback
+const imgWrap = document.getElementById('imageWrap');
+const fallback = document.getElementById('fallback');
+const img = new Image();
+img.src = s.img;
+img.alt = s.title;
+img.onload = () => {
+  imgWrap.innerHTML = '';
+  imgWrap.appendChild(img);
+};
+img.onerror = () => {
+  fallback.textContent = s.fallback;
+};
+
+// Точки-индикаторы (6 дней)
+const dotsEl = document.getElementById('dots');
+slides.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === index ? ' active' : '');
+  dotsEl.appendChild(d);
+});
+</script>
+</body>
+</html>
