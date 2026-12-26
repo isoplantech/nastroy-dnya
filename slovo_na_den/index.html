@@ -5,112 +5,87 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Благая весть — стих на день</title>
 <style>
-  body{margin:0;padding:0;font-family:Georgia,'Times New Roman',serif;background:#f5efe3;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
-  .card{background:#e0d5bd;border-radius:16px;box-shadow:0 10px 40px rgba(90,70,40,.15);overflow:hidden;max-width:600px;width:100%}
-  .pic{display:block;width:100%;aspect-ratio:10/16;object-fit:cover}
-  .content{padding:28px 24px 24px}
-  .day{color:#b08d4f;font-size:12px;letter-spacing:3px;text-transform:uppercase;margin-bottom:16px;text-align:center}
-  .verse{font-size:22px;font-weight:bold;color:#3d3426;line-height:1.5;text-align:center}
-  .ref{font-size:14px;color:#8a7a5f;margin:16px 0 20px;text-align:center}
-  .invite{font-size:15px;line-height:1.5;color:#6b5d48;margin-bottom:24px;text-align:center}
-  .btn{display:inline-block;padding:14px 32px;background:#4a6fa5;color:#fff;border-radius:30px;text-decoration:none;font-family:Arial,sans-serif;font-size:16px;margin:4px}
-  .btn:hover{background:#3a5a88}
-  .btn-vk{background:#4a76a8}
-  .btn-vk:hover{background:#3d6390}
-  .btn-tg{background:#2aabee;margin-left:4px}
-  .btn-tg:hover{background:#1a8fd0}
-  .btn-avito{background:#00aaff}
-  .btn-avito:hover{background:#0095d5}
-  .dots{margin:16px auto 0;text-align:center}
-  .dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d9cfc0;margin:0 4px}
-  .dots span.on{background:#b08d4f}
-  .chapter{margin-top:20px;text-align:center}
-  .chapter a{color:#4a6fa5;font-size:15px;font-family:Arial,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Georgia,'Times New Roman',serif;background:#f5efe3;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.card{max-width:600px;width:100%;background:#fffdf7;border:1px solid #e0d5bd;border-radius:16px;box-shadow:0 10px 40px rgba(90,70,40,.15);overflow:hidden;text-align:center}
+.pic{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.content{padding:28px 24px 24px}
+.day{font-size:12px;letter-spacing:3px;color:#b08d4f;text-transform:uppercase;margin-bottom:16px}
+.verse{font-size:22px;line-height:1.5;color:#3d3226;margin-bottom:12px}
+.ref{font-size:14px;color:#8a7a5f;margin-bottom:20px}
+.invite{font-size:15px;line-height:1.6;color:#6b5d48;margin-bottom:24px}
+.btn{display:inline-block;padding:14px 32px;background:#4a6fa5;color:#fff;border-radius:30px;text-decoration:none;font-size:16px;font-family:Arial,sans-serif;transition:background .2s}
+.btn:hover{background:#3a5a8a}
+.btn-tg{background:#2aabee;margin-left:10px}
+.btn-tg:hover{background:#1a8fd0}
+.dots{margin-top:14px}
+.dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ddd2b8;margin:0 4px}
+.dots span.on{background:#b08d4f}
+footer{margin-top:20px;font-size:11px;color:#a3977e;padding:0 20px 20px}
 </style>
 </head>
 <body>
 <div class="card">
-  <img class="pic" id="pic" alt="">
-  <div class="content">
-    <div class="day" id="day"></div>
-    <div class="verse" id="verse"></div>
-    <div class="ref" id="ref"></div>
-    <div class="invite" id="invite"></div>
-    <div class="buttons" id="buttons" style="text-align:center"></div>
-    <div class="dots" id="dots"></div>
-    <div class="chapter" id="chapter"></div>
-  </div>
+<img id="pic" class="pic" src="p1.png" alt="">
+<div class="content">
+<div class="day" id="day"></div>
+<div class="verse" id="verse"></div>
+<div class="ref" id="ref"></div>
+<div class="invite" id="invite"></div>
+<div id="buttons">
+<a class="btn" href="https://vk.ru/slovo_na_den" target="_blank">Наша группа ВКонтакте</a>
+</div>
+</div>
+<div class="dots"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<footer>С Рождества Христова здесь откроется марафон чтения Писания</footer>
 </div>
 <script>
-// Ссылки: впишите адрес между кавычек — кнопка появится сама
-var subVk = "";    // <-- адрес вашей группы ВКонтакте
-var subTg = "";    // <-- ссылка на Telegram-канал (пока пусто)
-var subAvito = "https://www.avito.ru/8492482357";
+// Ссылка на Telegram: впишите между кавычек, когда канал будет готов — кнопка появится сама
+var subTg = "";
 
-// Стихи на 6 дней: картинка, день, стих, глава, приглашение
-var VERSES = [
-  {pic:"p1.png", day:"День 1", verse:"«Придите ко Мне, все труждающиеся и обременённые, и Я успокою вас»", ref:"Матфея 11:28", invite:"Начни с одного стиха в день. Это самый простой первый шаг."},
-  {pic:"p2.png", day:"День 2", verse:"«Слово Твоё — светильник ноге моей и свет стезе моей»", ref:"Псалом 118:105", invite:"Один стих утром — и день идёт иначе."},
-  {pic:"p3.png", day:"День 3", verse:"«Я свет миру; кто последует за Мною, тот не будет ходить во тьме»", ref:"Иоанна 8:12", invite:"Свет уже горит. Осталось только прийти."},
-  {pic:"p1.png", day:"День 4", verse:"«И се, Я с вами во все дни до скончания века»", ref:"Матфея 28:20", invite:"Вы не одни — в этом всё утешение."},
-  {pic:"p2.png", day:"День 5", verse:"«Возлюби Господа Бога твоего всем сердцем твоим… и ближнего твоего, как самого себя»", ref:"Матфея 22:37,39", invite:"Два дела на каждый день: любить и быть ближе."},
-  {pic:"p3.png", day:"День 6", verse:"«Придите и увидите»", ref:"Иоанна 1:39", invite:"Первый шаг всегда самый короткий. Сделайте его сегодня."}
+var PIC = ['p1.png', 'p2.png', 'p3.png'];
+var DAY = ['День 1', 'День 2', 'День 3', 'День 4', 'День 5', 'День 6'];
+var VERSE = [
+  'Придите ко Мне, все труждающиеся и обременённые, и Я успокою вас.',
+  'Слово Твоё — светильник ноге моей и свет стезе моей.',
+  'Я свет миру; кто последует за Мною, тот не будет ходить во тьме, но будет иметь свет жизни.',
+  'Не бойся, ибо Я с тобою.',
+  'Просите, и дано будет вам; ищите, и найдёте.',
+  'Придите и увидите.'
+];
+var REF = ['Матфея 11:28', 'Псалом 118:105', 'Иоанна 8:12', 'Бытие 26:24', 'Матфея 7:7', 'Иоанна 1:39'];
+var INV = [
+  'Заходите по пути — каждый день здесь тихо и по делу.',
+  'Пусть это слово пойдёт с вами сегодня. А у нас его каждый день новое.',
+  'Свет есть. Он рядом. Заходите — расскажем, как находить его каждый день.',
+  'Простое слово на трудный день. Такие слова здесь каждый день.',
+  'Просите — и вам откроется. Начните с малого: один стих в день.',
+  'Первый шаг всегда самый короткий. Сделайте его сегодня.'
 ];
 
-// Начало цикла: 21 декабря 2026 — сегодня шестой день цикла
-var START = new Date(2026, 11, 21);
-var n = Math.floor((new Date() - START) / 86400000);
-var i = ((n % 6) + 6) % 6;
-var v = VERSES[i];
+(function () {
+  var i = Math.floor(Date.now() / 86400000) % 6;
 
-document.getElementById("pic").src = v.pic;
-document.getElementById("day").textContent = v.day;
-document.getElementById("verse").textContent = v.verse;
-document.getElementById("ref").textContent = v.ref;
-document.getElementById("invite").textContent = v.invite;
+  document.getElementById('pic').src = PIC[i % PIC.length];
+  document.getElementById('day').textContent = DAY[i];
+  document.getElementById('verse').textContent = VERSE[i];
+  document.getElementById('ref').textContent = REF[i];
+  document.getElementById('invite').textContent = INV[i];
 
-// Точки-навигация по дням цикла
-var dots = document.getElementById("dots");
-for (var d = 0; d < 6; d++) {
-  var s = document.createElement("span");
-  if (d === i) s.className = "on";
-  dots.appendChild(s);
-}
+  var dots = document.querySelectorAll('.dots span');
+  for (var d = 0; d < dots.length; d++) {
+    if (d === i) dots[d].classList.add('on');
+  }
 
-// Кнопки: появляются только если ссылка вписана
-if (subVk) {
-  var a1 = document.createElement("a");
-  a1.className = "btn btn-vk";
-  a1.href = subVk;
-  a1.target = "_blank";
-  a1.textContent = "Наша группа ВКонтакте";
-  document.getElementById("buttons").appendChild(a1);
-}
-if (subTg) {
-  var a2 = document.createElement("a");
-  a2.className = "btn btn-tg";
-  a2.href = subTg;
-  a2.target = "_blank";
-  a2.textContent = "Telegram-канал";
-  document.getElementById("buttons").appendChild(a2);
-}
-if (subAvito) {
-  var a3 = document.createElement("a");
-  a3.className = "btn btn-avito";
-  a3.href = subAvito;
-  a3.target = "_blank";
-  a3.textContent = "Купить футболку на Авито";
-  document.getElementById("buttons").appendChild(a3);
-}
-
-// С 7 января 2027 внизу появляется марафон: глава в день
-var MARATHON = new Date(2027, 0, 7);
-var m = Math.floor((new Date() - MARATHON) / 86400000);
-if (m >= 0) {
-  var num = Math.min(m + 1, 24);
-  var ch = document.getElementById("chapter");
-  ch.innerHTML = "Марафон: сегодня открывается глава " + num + " Евангелия от Луки" + (subVk ? " — читайте в нашей <a href='" + subVk + "' target='_blank'>группе</a>" : "");
-}
+  if (subTg) {
+    var b = document.createElement('a');
+    b.className = 'btn btn-tg';
+    b.href = subTg;
+    b.target = '_blank';
+    b.textContent = 'Наш Telegram';
+    document.getElementById('buttons').appendChild(b);
+  }
+})();
 </script>
 </body>
 </html>
