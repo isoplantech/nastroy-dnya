@@ -1,1 +1,91 @@
-https://alice.yandex.ru/rpc/gproxy/get_source_file?FileGuid=75853908-10b11f2-84ad625d-ef581c03
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Благая весть — стих на день</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Georgia,'Times New Roman',serif;background:#f5efe3;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.card{max-width:600px;width:100%;background:#fffdf7;border:1px solid #e0d5bd;border-radius:16px;box-shadow:0 10px 40px rgba(90,70,40,.15);overflow:hidden;text-align:center}
+.pic{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.content{padding:28px 24px 24px}
+.day{font-size:12px;letter-spacing:3px;color:#b08d4f;text-transform:uppercase;margin-bottom:16px}
+.verse{font-size:22px;line-height:1.5;color:#3d3226;margin-bottom:12px}
+.ref{font-size:14px;color:#8a7a5f;margin-bottom:20px}
+.invite{font-size:15px;line-height:1.6;color:#6b5d48;margin-bottom:24px}
+.btn{display:inline-block;padding:14px 32px;background:#4a6fa5;color:#fff;border-radius:30px;text-decoration:none;font-size:16px;font-family:Arial,sans-serif;transition:background .2s}
+.btn:hover{background:#3a5a8a}
+.btn-tg{background:#2aabee;margin-left:10px}
+.btn-tg:hover{background:#1a8fd0}
+.dots{margin-top:14px}
+.dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ddd2b8;margin:0 4px}
+.dots span.on{background:#b08d4f}
+footer{margin-top:20px;font-size:11px;color:#a3977e;padding:0 20px 20px}
+</style>
+</head>
+<body>
+<div class="card">
+<img id="pic" class="pic" src="p1.png" alt="">
+<div class="content">
+<div class="day" id="day"></div>
+<div class="verse" id="verse"></div>
+<div class="ref" id="ref"></div>
+<div class="invite" id="invite"></div>
+<div id="buttons">
+<a class="btn" href="https://vk.ru/slovo_na_den" target="_blank">Наша группа ВКонтакте</a>
+</div>
+</div>
+<div class="dots"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<footer>С Рождества Христова здесь откроется марафон чтения Писания</footer>
+</div>
+<script>
+// Ссылка на Telegram: впишите между кавычек, когда канал будет готов — кнопка появится сама
+var subTg = "";
+
+var PIC = ['p1.png', 'p2.png', 'p3.png'];
+var DAY = ['День 1', 'День 2', 'День 3', 'День 4', 'День 5', 'День 6'];
+var VERSE = [
+  'Придите ко Мне, все труждающиеся и обременённые, и Я успокою вас.',
+  'Слово Твоё — светильник ноге моей и свет стезе моей.',
+  'Я свет миру; кто последует за Мною, тот не будет ходить во тьме, но будет иметь свет жизни.',
+  'Не бойся, ибо Я с тобою.',
+  'Просите, и дано будет вам; ищите, и найдёте.',
+  'Придите и увидите.'
+];
+var REF = ['Матфея 11:28', 'Псалом 118:105', 'Иоанна 8:12', 'Бытие 26:24', 'Матфея 7:7', 'Иоанна 1:39'];
+var INV = [
+  'Заходите по пути — каждый день здесь тихо и по делу.',
+  'Пусть это слово пойдёт с вами сегодня. А у нас его каждый день новое.',
+  'Свет есть. Он рядом. Заходите — расскажем, как находить его каждый день.',
+  'Простое слово на трудный день. Такие слова здесь каждый день.',
+  'Просите — и вам откроется. Начните с малого: один стих в день.',
+  'Первый шаг всегда самый короткий. Сделайте его сегодня.'
+];
+
+(function () {
+  var i = Math.floor(Date.now() / 86400000) % 6;
+
+  document.getElementById('pic').src = PIC[i % PIC.length];
+  document.getElementById('day').textContent = DAY[i];
+  document.getElementById('verse').textContent = VERSE[i];
+  document.getElementById('ref').textContent = REF[i];
+  document.getElementById('invite').textContent = INV[i];
+
+  var dots = document.querySelectorAll('.dots span');
+  for (var d = 0; d < dots.length; d++) {
+    if (d === i) dots[d].classList.add('on');
+  }
+
+  if (subTg) {
+    var b = document.createElement('a');
+    b.className = 'btn btn-tg';
+    b.href = subTg;
+    b.target = '_blank';
+    b.textContent = 'Наш Telegram';
+    document.getElementById('buttons').appendChild(b);
+  }
+})();
+</script>
+</body>
+</html>
