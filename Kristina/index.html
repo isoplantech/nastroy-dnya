@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кристине — слово на день</title>
+<style>
+  body{margin:0;padding:0;font-family:Georgia,'Times New Roman',serif;background:#f5ead8;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+  .card{background:#fdf9f0;border-radius:16px;box-shadow:0 10px 40px rgba(140,100,40,.15);max-width:600px;width:100%;padding:40px 28px;text-align:center}
+  .imya{font-size:22px;color:#5a4028;letter-spacing:1px}
+  .podzag{color:#b08a4a;font-size:12px;letter-spacing:3px;text-transform:uppercase;margin:6px 0 24px}
+  .slovo{font-size:24px;color:#5a4028;line-height:1.6}
+  .sun{margin:28px auto 0;font-size:26px}
+  .note{font-size:14px;color:#9a7d58;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="imya">Кристине</div>
+  <div class="podzag" id="day"></div>
+  <div class="slovo" id="slovo"></div>
+  <div class="sun">&#10084;</div>
+  <div class="note">Слова идут по кругу — их всегда тридцать</div>
+</div>
+<script>
+// Старт отсчёта: 28 декабря 2026. Поменять при желании: (год, месяц-1, день)
+var START = new Date(2026, 11, 28);
+
+var SLOVA = [
+"Твоя улыбка освещает всё вокруг.",
+"Ты умеешь делать так, чтобы люди чувствовали себя лучше.",
+"В тебе есть лёгкость, которая заражает.",
+"Ты красива — и не только внешне.",
+"У тебя золотые руки: и на кухне, и в мастерской.",
+"Ты умеешь сочетать вкус и точность.",
+"Ты — человек, который делает вещи с душой.",
+"С тобой тепло и спокойно.",
+"Ты умеешь превращать обычное в особенное.",
+"Твой позитив — настоящий, а не напоказ.",
+"Ты умна и внимательна.",
+"У тебя отличный вкус — и в еде, и в одежде.",
+"Ты умеешь слушать.",
+"Ты всегда найдёшь, чем подбодрить.",
+"Ты — как свет в комнате: с тобой уютнее.",
+"У тебя доброе сердце.",
+"Ты умеешь делать сложное простым.",
+"В тебе есть сила — мягкая и уверенная.",
+"Ты красива без лишних слов.",
+"Ты умеешь вдохновлять.",
+"Твоя работа говорит о тебе больше слов.",
+"Ты — человек, которому хочется доверять.",
+"Ты умеешь радовать мелочами.",
+"С тобой всегда вкусно — и в прямом, и в переносном смысле.",
+"Ты умеешь быть собой — и это ценно.",
+"У тебя удивительное чувство гармонии.",
+"Ты — человек, который приносит мир.",
+"Ты достойна восхищения — без всяких «но».",
+"Ты — редкое сочетание красоты и доброты.",
+"Ты — Кристина. И этого достаточно."
+];
+
+// День считается от старта и крутится по кругу 1..30 бесконечно
+var n = Math.floor((new Date() - START) / 86400000);
+var i = ((n % 30) + 30) % 30;
+
+document.getElementById("day").textContent = "Слово " + (i + 1) + " из 30";
+document.getElementById("slovo").textContent = SLOVA[i];
+</script>
+</body>
+</html>
