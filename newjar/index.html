@@ -26,8 +26,9 @@
   @keyframes fall{to{transform:translateY(112vh) rotate(360deg)}}
   /* карточка */
   .card{position:relative;background:linear-gradient(165deg,#fffaf0 0%,#f7ecd6 100%);
-    border-radius:26px;max-width:640px;width:100%;padding:0 30px 38px;text-align:center;
-    box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px rgba(212,175,55,.4) inset;overflow:hidden}
+    border-radius:26px;max-width:640px;width:100%;padding:0 44px 38px;text-align:center;
+    box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px rgba(212,175,55,.4) inset;overflow:hidden;
+    cursor:pointer}
   .card::before{content:"";position:absolute;inset:10px;border:1px solid rgba(176,141,79,.4);
     border-radius:18px;pointer-events:none}
   /* гирлянда */
@@ -44,17 +45,16 @@
   .greeting{font-size:30px;color:#1d3f8f;margin:0 0 6px;letter-spacing:.5px;
     text-shadow:0 0 18px rgba(29,63,143,.18)}
   .slovo{font-size:22px;color:#3d3426;line-height:1.65;min-height:110px;
-    display:flex;align-items:center;justify-content:center;padding:4px 6px}
+    display:flex;align-items:center;justify-content:center;padding:4px 6px;
+    transition:opacity .4s ease}
   .star{margin:16px auto 0;font-size:24px;color:#d4af37}
   .hny{font-size:15px;color:#6b5a3e;margin-top:12px;letter-spacing:1px}
-  .btn{display:inline-block;margin-top:20px;padding:14px 34px;
-    background:linear-gradient(180deg,#d43f3f 0%,#b02a2a 100%);color:#fff;border:none;border-radius:32px;
-    font-family:Arial,sans-serif;font-size:15px;font-weight:bold;cursor:pointer;
-    box-shadow:0 6px 16px rgba(176,42,42,.35);transition:transform .15s,box-shadow .15s}
-  .btn:hover{transform:translateY(-2px);box-shadow:0 9px 20px rgba(176,42,42,.45)}
-  .btn:focus-visible{outline:3px solid #ffd75e;outline-offset:3px}
-  .note{font-size:12px;color:#8a7a5f;margin-top:12px}
-  @media (max-width:480px){.greeting{font-size:24px}.slovo{font-size:19px}.santa{width:135px}}
+  @media (max-width:480px){
+    .greeting{font-size:24px}
+    .slovo{font-size:19px}
+    .santa{width:135px}
+    .card{padding:0 30px 32px}
+  }
   @media (prefers-reduced-motion:reduce){
     .star-dot,.snow,.garland i{animation:none}
   }
@@ -63,7 +63,7 @@
 <body>
 <div class="moon"></div>
 
-<div class="card">
+<div class="card" id="card">
   <div class="garland"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
   <!-- Красивый Дед Мороз с мешком -->
@@ -144,8 +144,6 @@
   <div class="slovo" id="slovo"></div>
   <div class="star">✦</div>
   <div class="hny">Пусть новый год будет добрым к вам</div>
-  <button class="btn" onclick="newWord()">Ещё пожелание</button>
-  <div class="note">Можно обновить страницу или нажать кнопку</div>
 </div>
 
 <script>
@@ -179,12 +177,26 @@ var WISHES = [
 "Пусть новый год будет не идеальным, но честным и добрым — а этого уже достаточно для счастья."
 ];
 
+var last = -1;
 function newWord(){
-  var i = Math.floor(Math.random() * WISHES.length);
+  var i;
+  do { i = Math.floor(Math.random() * WISHES.length); } while (WISHES.length > 1 && i === last);
+  last = i;
   document.getElementById("slovo").textContent = WISHES[i];
 }
 
+// первое пожелание при открытии (каждое сканирование QR — новое)
 newWord();
+
+// лёгкое касание карточки — плавная смена пожелания
+document.getElementById("card").addEventListener("click", function(){
+  var el = document.getElementById("slovo");
+  el.style.opacity = 0;
+  setTimeout(function(){
+    newWord();
+    el.style.opacity = 1;
+  }, 400);
+});
 
 // звёзды на небе
 (function stars(){
@@ -217,4 +229,3 @@ newWord();
 </script>
 </body>
 </html>
-Ну ка промт напиши, чтобы шедеврум картинку нарисовал под этот код
